@@ -244,7 +244,7 @@ app.get("/templates/new", requireAuth, (req, res) => {
 });
 
 app.get("/campaigns", requireAuth, (req, res) => {
-  res.render("campaigns", {
+  res.render("campaign", {
     campaigns: mockData.campaigns,
     user: req.session.user,
   });
