@@ -3,23 +3,30 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title><%= title || 'Phishing Awareness Tool' %></title>
+    <title><%= title || 'CredLocker Security' %></title>
+
+    <!-- CSS Imports -->
     <link rel="stylesheet" href="/css/style.css" />
     <link rel="stylesheet" href="/css/enhanced.css" />
+
+    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap"
       rel="stylesheet"
     />
+
+    <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
     <script>
-      // Theme toggle - runs immediately
+      // 1. Theme Initialization
       const savedTheme = sessionStorage.getItem("theme") || "dark";
       document.documentElement.setAttribute("data-theme", savedTheme);
 
       document.addEventListener("DOMContentLoaded", function () {
-        // Theme toggle button
+        // --- THEME TOGGLE LOGIC ---
         const themeToggle = document.getElementById("themeToggle");
         const themeIcon = document.querySelector(".theme-icon");
 
@@ -31,79 +38,115 @@
             const currentTheme =
               document.documentElement.getAttribute("data-theme");
             const newTheme = currentTheme === "light" ? "dark" : "light";
-
             sessionStorage.setItem("theme", newTheme);
             location.reload();
           });
         }
-      });
 
-      // Sidebar toggle - runs after full page load
-      window.addEventListener("load", function () {
+        // --- SIDEBAR TOGGLE LOGIC ---
         const toggleBtn = document.getElementById("sidebarToggle");
         const sidebar = document.querySelector(".sidebar");
         const mainContent = document.querySelector(".main-content");
 
         if (toggleBtn) {
-          toggleBtn.addEventListener("click", function () {
+          toggleBtn.addEventListener("click", function (e) {
+            e.stopPropagation(); // Prevent event bubbling
+
+            // 1. Animate Button (Hamburger to X)
             this.classList.toggle("active");
+
+            // 2. Collapse/Expand Sidebar
             if (sidebar) sidebar.classList.toggle("collapsed");
+
+            // 3. Expand Main Content
             if (mainContent) mainContent.classList.toggle("expanded");
+
+            console.log("Sidebar toggled"); // Debugging
           });
         }
 
-        // Close sidebar when clicking outside on mobile
-        if (window.innerWidth <= 768) {
-          document.addEventListener("click", function (e) {
+        // --- CLOSE ON MOBILE CLICK OUTSIDE ---
+        document.addEventListener("click", function (e) {
+          if (window.innerWidth <= 768) {
             if (
               sidebar &&
               !sidebar.contains(e.target) &&
               !toggleBtn.contains(e.target)
             ) {
               if (!sidebar.classList.contains("collapsed")) {
-                sidebar.classList.add("collapsed");
-                if (toggleBtn) toggleBtn.classList.remove("active");
+                sidebar.classList.add("collapsed"); // Hide sidebar
+                mainContent.classList.remove("expanded");
+                toggleBtn.classList.remove("active"); // Reset button
               }
             }
-          });
-        }
+          }
+        });
       });
     </script>
   </head>
   <body>
+    <!-- Navbar -->
     <nav class="navbar">
       <div class="nav-container">
-        <button id="sidebarToggle" class="sidebar-toggle">
-          <span></span>
-          <span></span>
-          <span></span>
-        </button>
-        <div style="display: flex; align-items: center; gap: 1rem">
-          <a href="/dashboard" class="nav-brand">CredLocker</a>
+        <!-- Sidebar Toggle Button -->
+        <div>
+          <button
+            id="sidebarToggle"
+            class="sidebar-toggle"
+            aria-label="Toggle Navigation"
+          >
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
         </div>
+
+        <!-- Brand -->
+        <div style="display: flex; align-items: center; gap: 1rem">
+          <a href="/dashboard" class="nav-brand">
+            <span
+              style="
+                margin-right: 8px;
+                filter: drop-shadow(0 0 5px rgba(139, 92, 246, 0.5));
+              "
+              >⚡</span
+            >
+            CredLocker
+          </a>
+        </div>
+
+        <!-- Desktop Nav Links -->
         <ul class="nav-links">
           <li><a href="/dashboard">Dashboard</a></li>
           <li><a href="/users">Users</a></li>
           <li><a href="/templates">Templates</a></li>
           <li><a href="/campaigns">Campaigns</a></li>
+
+          <!-- Theme Toggle -->
           <li>
             <button id="themeToggle" class="theme-toggle" title="Toggle theme">
               <span class="theme-icon">🌙</span>
             </button>
           </li>
-          <li style="color: #64748b; padding: 0.5rem 1rem; font-size: 0.85rem">
-            <% if (typeof user !== 'undefined' && user) { %> 👤 <%=
-            user.fullName || user.username %> <% } %>
-          </li>
+
+          <!-- Logout -->
           <li>
             <a
               href="/logout"
-              style="background: rgba(239, 68, 68, 0.1); color: #fca5a5"
-              >Logout</a
+              style="
+                background: rgba(244, 63, 94, 0.1);
+                color: #fda4af;
+                border: 1px solid rgba(244, 63, 94, 0.2);
+              "
             >
+              Logout
+            </a>
           </li>
         </ul>
       </div>
     </nav>
+
+    <!-- START: Main Application Layout Wrapper (Crucial for Layout Fix) -->
+    <div class="app-layout"></div>
   </body>
 </html>

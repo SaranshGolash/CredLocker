@@ -12,13 +12,22 @@ include('partials/sidebar', { page: 'campaigns' }) %>
       "
     >
       <div style="display: flex; align-items: center">
-        <div style="font-size: 2rem; margin-right: 1rem">🎯</div>
-        <h1 style="margin: 0">Campaign Management</h1>
+        <h1
+        <span style="-webkit-text-fill-color: initial; background: none">🎯</span>
+          <span style="
+            background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+          "
+        >
+          Campaign Management
+          </span>
+        </h1>
       </div>
       <a href="/campaigns/new" class="btn btn-primary pulse">+ New Campaign</a>
     </div>
 
-    <div class="glass-card sparkle">
+    <div class="glass-card">
       <div class="table-container">
         <table class="table">
           <thead>
@@ -37,15 +46,17 @@ include('partials/sidebar', { page: 'campaigns' }) %>
             <% if (campaigns && campaigns.length > 0) { %> <%
             campaigns.forEach(campaign => { %>
             <tr>
-              <td><%= campaign.name %></td>
+              <td>
+                <span style="font-weight: 600; color: white"
+                  ><%= campaign.name %></span
+                >
+              </td>
               <td><%= campaign.template %></td>
               <td><%= campaign.targetGroup %></td>
               <td>
-                <span
-                  class="badge badge-<%= campaign.status.toLowerCase() %> pulse"
+                <span class="badge badge-<%= campaign.status.toLowerCase() %>"
+                  ><%= campaign.status %></span
                 >
-                  <%= campaign.status %>
-                </span>
               </td>
               <td><%= campaign.sent || 0 %></td>
               <td><%= campaign.clicked || 0 %></td>
@@ -57,14 +68,14 @@ include('partials/sidebar', { page: 'campaigns' }) %>
                 <a
                   href="/campaigns/<%= campaign.id %>"
                   class="btn btn-secondary"
-                  style="padding: 0.5rem"
+                  style="padding: 0.4rem 0.8rem; font-size: 0.8rem"
                   >View</a
                 >
                 <% if (campaign.status === 'Draft') { %>
                 <button
                   onclick="launchCampaign(<%= campaign.id %>)"
                   class="btn btn-primary"
-                  style="padding: 0.5rem"
+                  style="padding: 0.4rem 0.8rem; font-size: 0.8rem"
                 >
                   Launch
                 </button>
@@ -73,9 +84,14 @@ include('partials/sidebar', { page: 'campaigns' }) %>
             </tr>
             <% }) %> <% } else { %>
             <tr>
-              <td colspan="8" style="text-align: center; color: #aaa">
+              <td
+                colspan="8"
+                style="text-align: center; color: #94a3b8; padding: 2rem"
+              >
                 No campaigns found.
-                <a href="/campaigns/new">Create your first campaign</a>
+                <a href="/campaigns/new" style="color: var(--primary-emerald)"
+                  >Create your first campaign</a
+                >
               </td>
             </tr>
             <% } %>
@@ -95,9 +111,7 @@ include('partials/sidebar', { page: 'campaigns' }) %>
     ) {
       fetch(`/campaigns/${campaignId}/launch`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
       }).then((response) => {
         if (response.ok) {
           location.reload();
