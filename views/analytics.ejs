@@ -252,7 +252,7 @@
 
   // Gradient Fill
   const gradientTraffic = ctxTraffic.createLinearGradient(0, 0, 0, 400);
-  gradientTraffic.addColorStop(0, "rgba(139, 92, 246, 0.5)"); // Purple
+  gradientTraffic.addColorStop(0, "rgba(139, 92, 246, 0.5)"); // Match CSS Violet
   gradientTraffic.addColorStop(1, "rgba(139, 92, 246, 0.0)");
 
   new Chart(ctxTraffic, {
@@ -297,11 +297,11 @@
           label: "Incidents",
           data: [120, 190, 30, 50, 20],
           backgroundColor: [
-            "rgba(248, 113, 113, 0.7)", // Red
-            "rgba(251, 191, 36, 0.7)", // Amber
-            "rgba(56, 189, 248, 0.7)", // Blue
-            "rgba(167, 139, 250, 0.7)", // Purple
-            "rgba(52, 211, 153, 0.7)", // Green
+            "rgba(244, 63, 94, 0.8)", // Pink (Phishing)
+            "rgba(139, 92, 246, 0.8)", // Violet (Malware)
+            "rgba(6, 182, 212, 0.8)", // Cyan (SQL)
+            "rgba(59, 130, 246, 0.8)", // Blue (XSS)
+            "rgba(16, 185, 129, 0.8)", // Green (DDoS)
           ],
           borderRadius: 6,
           borderSkipped: false,
@@ -326,11 +326,11 @@
           data: [85, 70, 90, 60, 80],
           fill: true,
           backgroundColor: "rgba(16, 185, 129, 0.2)",
-          borderColor: "#10b981",
-          pointBackgroundColor: "#10b981",
+          borderColor: "#8b5cf6",
+          pointBackgroundColor: "#8b5cf6",
           pointBorderColor: "#fff",
           pointHoverBackgroundColor: "#fff",
-          pointHoverBorderColor: "#10b981",
+          pointHoverBorderColor: "#8b5cf6",
         },
       ],
     },
@@ -442,8 +442,8 @@
             { x: 10, y: 20, r: 8 },
             { x: 45, y: 80, r: 20 }, // High severity
           ],
-          backgroundColor: "rgba(236, 72, 153, 0.6)", // Pink
-          borderColor: "rgba(236, 72, 153, 1)",
+          backgroundColor: "#8b5cf6", // Pink
+          borderColor: "#fff",
         },
       ],
     },
