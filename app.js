@@ -123,6 +123,23 @@ function requireAuth(req, res, next) {
   }
 }
 
+// Admin/user middleware
+function isAdmin(req, res, next) {
+  // Check if session exists and user is authenticated
+  if (req.session.authenticated) {
+    // Assuming user details are stored in req.session.user
+    if (req.session.user && req.session.user.role === "admin") {
+      next(); // User is authenticated and is an admin, proceed
+    } else {
+      // User is authenticated but NOT an admin
+      res.status(403).send("Forbidden: Access restricted to admins only.");
+    }
+  } else {
+    // User is not authenticated at all
+    res.status(401).send("Unauthorized: Please log in.");
+  }
+}
+
 // Routes
 app.get("/", (req, res) => {
   res.redirect("/login");
@@ -223,13 +240,21 @@ app.get("/dashboard", requireAuth, (req, res) => {
   });
 });
 
-app.get("/users", requireAuth, (req, res) => {
+app.get("/users", requireAuth, isAdmin, (req, res) => {
   const allUsers = User.getAllUsers();
-  res.render("users", { users: allUsers, currentUser: req.session.user });
+  res.render("users", {
+    users: allUsers,
+    user: req.session.user,
+    page: "users",
+  });
 });
 
 app.get("/users/new", requireAuth, (req, res) => {
-  res.render("user_form", { user: null, currentUser: req.session.user });
+  res.render("user_form", {
+    user: null,
+    currentUser: req.session.user,
+    page: "users",
+  });
 });
 
 app.get("/templates", requireAuth, (req, res) => {
@@ -312,7 +337,7 @@ app.post("/api/scan-url", requireAuth, async (req, res) => {
   }
 
   // Configuration
-  const apiKey = "YA02wYDycYZrB7INIfP5d47zryCd3gyr"; // Your Key
+  const apiKey = process.env.IPQS_API_KEY; // Your Key
   const encodedUrl = encodeURIComponent(url);
   const apiUrl = `https://www.ipqualityscore.com/api/json/url/${apiKey}/${encodedUrl}`;
 
@@ -421,7 +446,7 @@ app.post("/api/breach-search", requireAuth, async (req, res) => {
   }
 
   // 1. Configuration
-  const apiKey = "YA02wYDycYZrB7INIfP5d47zryCd3gyr";
+  const apiKey = process.env.IPQS_API_KEY;
   const apiUrl = `https://www.ipqualityscore.com/api/json/email/${apiKey}/${email}`;
 
   console.log(`[Server] Verifying Email: ${email}`);
@@ -499,7 +524,7 @@ app.post("/api/darkweb-monitor", requireAuth, async (req, res) => {
   }
 
   // 1. Configuration
-  const apiKey = "YA02wYDycYZrB7INIfP5d47zryCd3gyr";
+  const apiKey = process.env.IPQS_API_KEY;
   const searchType = type || "email"; // Default to email if not specified
   const encodedData = encodeURIComponent(data);
   const apiUrl = `https://www.ipqualityscore.com/api/json/leaked/${searchType}/${apiKey}/${encodedData}`;

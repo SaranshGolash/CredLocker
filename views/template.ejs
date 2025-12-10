@@ -79,6 +79,8 @@ include('partials/sidebar', { page: 'templates' }) %>
             style="font-size: 0.8rem; padding: 0.5rem 1rem"
             >View</a
           >
+          <% if(typeof user !== 'undefined' && user && user.role === 'admin')
+          {%>
           <a
             href="/templates/<%= template.id %>/edit"
             class="btn btn-secondary"
@@ -92,6 +94,7 @@ include('partials/sidebar', { page: 'templates' }) %>
           >
             Delete
           </button>
+          <% } %>
         </div>
       </div>
       <% }) %> <% } else { %>

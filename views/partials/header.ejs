@@ -118,7 +118,9 @@
         <!-- Desktop Nav Links -->
         <ul class="nav-links">
           <li><a href="/dashboard">Dashboard</a></li>
+          <%if(typeof user !== 'undefined' && user && user.role === 'admin') {%>
           <li><a href="/users">Users</a></li>
+          <% } %>
           <li><a href="/templates">Templates</a></li>
           <li><a href="/campaigns">Campaigns</a></li>
 

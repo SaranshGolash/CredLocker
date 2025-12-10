@@ -7,14 +7,23 @@ class User {
       {
         id: 1,
         username: "admin",
-        email: "admin@secureguard.com",
+        email: "admin@credlocker.com",
         fullName: "System Administrator",
         password: bcrypt.hashSync("password", 10),
         role: "admin",
         createdAt: new Date(),
       },
+      {
+        id: 2,
+        username: "user",
+        email: "user@credlocker.com",
+        fullName: "User",
+        password: bcrypt.hashSync("password", 10),
+        role: "user",
+        createdAt: new Date(),
+      },
     ];
-    this.nextId = 2;
+    this.nextId = 3;
   }
 
   async create(userData) {
