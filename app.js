@@ -157,12 +157,25 @@ app.post("/login", async (req, res) => {
   try {
     const { username, password } = req.body;
 
+    console.log(`Attempting login for username: ${username}`);
     const user = await User.findByUsername(username);
+
     if (!user) {
+      console.log(`User not found: ${username}`);
       return res.render("login", { error: "Invalid username or password" });
     }
 
+    console.log(
+      `Found user: ${user.username}, Stored Password Hash: ${
+        user.password ? user.password.substring(0, 10) + "..." : "[no hash]"
+      }`
+    );
+
     const isValidPassword = await User.validatePassword(user, password);
+    console.log(
+      `Password validation result for ${username}: ${isValidPassword}`
+    );
+
     if (!isValidPassword) {
       return res.render("login", { error: "Invalid username or password" });
     }

@@ -96,22 +96,27 @@ class User {
   }
 
   async findByEmail(email) {
+    // When finding by email, we also need the password for potential login flows,
+    // so don't strip it here.
     return this.users.find((u) => u.email === email);
   }
 
   async findById(id) {
     const user = this.users.find((u) => u.id === id);
     if (user) {
-      return { ...user, password: undefined }; // Don't return password
+      // Only strip password when returning for display purposes, not for internal use
+      return { ...user, password: undefined };
     }
     return null;
   }
 
   async validatePassword(user, password) {
+    // Ensure the user object passed here still contains the password hash
     return await bcrypt.compare(password, user.password);
   }
 
   getAllUsers() {
+    // When getting all users, strip passwords for security before returning
     return this.users.map((u) => ({ ...u, password: undefined }));
   }
 
