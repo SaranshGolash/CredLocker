@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1,
+    "username": "admin",
+    "email": "admin@credlocker.com",
+    "fullName": "System Administrator",
+    "password": "$2a$10$i.Pq6XhP3W.c.dJ/i/s/yuzB.D.k.g.e.K.v.B.B.Q/Q.Q/Q",
+    "role": "admin",
+    "level": 1,
+    "experiencePoints": 0,
+    "completedTasks": [],
+    "createdAt": "2023-01-01T00:00:00.000Z"
+  },
+  {
+    "id": 2,
+    "username": "user",
+    "email": "user@credlocker.com",
+    "fullName": "User",
+    "password": "$2a$10$i.Pq6XhP3W.c.dJ/i/s/yuzB.D.k.g.e.K.v.B.B.Q/Q.Q/Q",
+    "role": "user",
+    "level": 1,
+    "experiencePoints": 0,
+    "completedTasks": [],
+    "createdAt": "2023-01-01T00:00:00.000Z"
+  }
+]

@@ -522,8 +522,13 @@ app.post("/api/gamification/complete-task", requireAuth, async (req, res) => {
 
     // In a real database, you'd save the user here
     // For in-memory, the object reference is updated
-    console.log(
-      `[Server] User ${user.username} - New Level: ${user.level}, New XP: ${user.experiencePoints}`
+
+    // Save updated user data to persistence
+    await User.updateGamificationProgress(
+      user.id,
+      user.level,
+      user.experiencePoints,
+      user.completedTasks
     );
 
     res.json({
@@ -538,8 +543,35 @@ app.post("/api/gamification/complete-task", requireAuth, async (req, res) => {
   }
 });
 
+// Leaderboard API endpoint
+app.get("/api/leaderboard", requireAuth, (req, res) => {
+  try {
+    const allUsers = User.getAllUsers();
+    const leaderboard = allUsers
+      .sort((a, b) => {
+        if (b.level !== a.level) {
+          return b.level - a.level; // Sort by level descending
+        }
+        return b.experiencePoints - a.experiencePoints; // Then by XP descending
+      })
+      .map((user) => ({
+        username: user.username,
+        level: user.level,
+        experiencePoints: user.experiencePoints,
+      }));
+    res.json({ success: true, leaderboard });
+  } catch (error) {
+    console.error("[Server] Error fetching leaderboard:", error.message);
+    res.status(500).json({ error: "Internal Server Error" });
+  }
+});
+
 app.get("/gamification", requireAuth, (req, res) => {
   res.render("gamification", { user: req.session.user });
+});
+
+app.get("/leaderboard", requireAuth, (req, res) => {
+  res.render("leaderboard", { user: req.session.user });
 });
 
 app.get("/analytics", requireAuth, (req, res) => {
