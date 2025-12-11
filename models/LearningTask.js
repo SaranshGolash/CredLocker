@@ -6,6 +6,12 @@ const learningTasks = [
     experienceReward: 50,
     difficulty: "easy",
     category: "Password Security",
+    content: {
+      docs: "https://www.google.com/search?q=how+to+create+strong+passwords",
+      video: "https://www.youtube.com/watch?v=sKqXwK2zW_M",
+      image: "/img/password-security.png", // Placeholder image
+      game: "/games/password-challenge.html" // Placeholder game
+    }
   },
   {
     id: "task-2",
@@ -14,6 +20,12 @@ const learningTasks = [
     experienceReward: 75,
     difficulty: "medium",
     category: "Account Security",
+    content: {
+      docs: "https://www.google.com/search?q=how+to+enable+two+factor+authentication",
+      video: "https://www.youtube.com/watch?v=0h6N1F2Pq5I",
+      image: "/img/2fa.png",
+      game: "/games/2fa-quiz.html"
+    }
   },
   {
     id: "task-3",
@@ -22,6 +34,12 @@ const learningTasks = [
     experienceReward: 100,
     difficulty: "medium",
     category: "Phishing Awareness",
+    content: {
+      docs: "https://www.google.com/search?q=how+to+identify+phishing",
+      video: "https://www.youtube.com/watch?v=oE6y1Gf-mQ8",
+      image: "/img/phishing.png",
+      game: "/games/phishing-game.html"
+    }
   },
   {
     id: "task-4",
@@ -30,6 +48,12 @@ const learningTasks = [
     experienceReward: 60,
     difficulty: "easy",
     category: "System Security",
+    content: {
+      docs: "https://www.google.com/search?q=why+software+updates+are+important",
+      video: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", // Example video, change later
+      image: "/img/software-update.png",
+      game: "/games/update-quiz.html"
+    }
   },
   {
     id: "task-5",
@@ -38,6 +62,12 @@ const learningTasks = [
     experienceReward: 80,
     difficulty: "medium",
     category: "Data Protection",
+    content: {
+      docs: "https://www.google.com/search?q=how+to+backup+data",
+      video: "https://www.youtube.com/watch?v=aG4e1m9_L1w",
+      image: "/img/data-backup.png",
+      game: "/games/backup-scenario.html"
+    }
   },
   {
     id: "task-6",
@@ -46,6 +76,12 @@ const learningTasks = [
     experienceReward: 120,
     difficulty: "hard",
     category: "Network Security",
+    content: {
+      docs: "https://www.google.com/search?q=what+is+a+vpn",
+      video: "https://www.youtube.com/watch?v=VPN_video_link",
+      image: "/img/vpn.png",
+      game: "/games/vpn-use-case.html"
+    }
   },
   {
     id: "task-7",
@@ -54,6 +90,12 @@ const learningTasks = [
     experienceReward: 90,
     difficulty: "medium",
     category: "Network Security",
+    content: {
+      docs: "https://www.google.com/search?q=how+to+secure+wifi",
+      video: "https://www.youtube.com/watch?v=wifi_security_video_link",
+      image: "/img/wifi-security.png",
+      game: "/games/wifi-config-game.html"
+    }
   },
 ];
 

@@ -82,6 +82,29 @@
         text-align: center;
       "
     ></div>
+
+    <!-- Task Content Modal -->
+    <div id="taskModal" class="modal">
+      <div class="modal-content glass-card">
+        <span class="close-button" onclick="closeTaskModal()">&times;</span>
+        <h2 id="modalTaskTitle" class="text-gradient-emerald"></h2>
+        <p id="modalTaskDescription" style="color: #94a3b8; margin-bottom: 1.5rem;"></p>
+
+        <div id="modalTaskContent" class="task-content-area">
+          <!-- Content (docs, video, image, game) will be injected here -->
+        </div>
+
+        <button
+          id="modalCompleteButton"
+          class="btn btn-primary mt-4"
+          style="width: 100%;"
+          disabled
+          onclick="completeTaskFromModal()"
+        >
+          Complete Task
+        </button>
+      </div>
+    </div>
   </div>
 </div>
 

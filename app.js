@@ -477,7 +477,10 @@ app.get("/api/gamification/progress", requireAuth, async (req, res) => {
       completedTasks: user.completedTasks,
     });
   } catch (error) {
-    console.error("[Server] Error fetching gamification progress:", error.message);
+    console.error(
+      "[Server] Error fetching gamification progress:",
+      error.message
+    );
     res.status(500).json({ error: "Internal Server Error" });
   }
 });
@@ -519,10 +522,13 @@ app.post("/api/gamification/complete-task", requireAuth, async (req, res) => {
 
     // In a real database, you'd save the user here
     // For in-memory, the object reference is updated
+    console.log(
+      `[Server] User ${user.username} - New Level: ${user.level}, New XP: ${user.experiencePoints}`
+    );
 
     res.json({
       success: true,
-      message: `Task \"${task.title}\" completed!`, 
+      message: `Task \"${task.title}\" completed!`,
       newLevel: user.level,
       newExperiencePoints: user.experiencePoints,
     });
@@ -530,6 +536,10 @@ app.post("/api/gamification/complete-task", requireAuth, async (req, res) => {
     console.error("[Server] Error completing task:", error.message);
     res.status(500).json({ error: "Internal Server Error" });
   }
+});
+
+app.get("/gamification", requireAuth, (req, res) => {
+  res.render("gamification", { user: req.session.user });
 });
 
 app.get("/analytics", requireAuth, (req, res) => {
