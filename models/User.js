@@ -11,6 +11,9 @@ class User {
         fullName: "System Administrator",
         password: bcrypt.hashSync("password", 10),
         role: "admin",
+        level: 1,
+        experiencePoints: 0,
+        completedTasks: [],
         createdAt: new Date(),
       },
       {
@@ -20,6 +23,9 @@ class User {
         fullName: "User",
         password: bcrypt.hashSync("password", 10),
         role: "user",
+        level: 1,
+        experiencePoints: 0,
+        completedTasks: [],
         createdAt: new Date(),
       },
     ];
@@ -47,6 +53,9 @@ class User {
       fullName: userData.fullName,
       password: hashedPassword,
       role: "user",
+      level: 1, // Default level
+      experiencePoints: 0, // Default experience points
+      completedTasks: [], // Array to store IDs of completed tasks
       createdAt: new Date(),
     };
 

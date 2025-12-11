@@ -5,6 +5,7 @@ const session = require("express-session");
 const https = require("https");
 require("dotenv").config();
 const User = require("./models/User");
+const LearningTask = require("./models/LearningTask");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -433,11 +434,100 @@ app.post("/api/request-log", requireAuth, async (req, res) => {
       });
     }
 
-    // IPQS returns data in specific keys based on type (e.g. 'requests' array)
-    // We pass the raw response for the frontend to parse
-    res.json(apiData);
+    // Process API data to match frontend expectations
+    const requests = (apiData.requests || []).map((req) => ({
+      date: req.created_at || "N/A",
+      query:
+        req.search_term ||
+        req.ip ||
+        req.email ||
+        req.url ||
+        req.phone ||
+        "Unknown", // Adapt based on actual API response fields
+      fraud_score: req.fraud_score !== undefined ? req.fraud_score : 0,
+      country_code: req.country_code || "N/A",
+      // ... other fields if necessary
+    }));
+
+    res.json({ success: true, requests });
   } catch (error) {
     console.error("[Server] Log Fetch Error:", error.message);
+    res.status(500).json({ error: "Internal Server Error" });
+  }
+});
+
+// Gamification API Routes
+// Get all learning tasks
+app.get("/api/gamification/tasks", requireAuth, (req, res) => {
+  const tasks = LearningTask.getAllTasks();
+  res.json({ success: true, tasks });
+});
+
+// Get user's gamification progress
+app.get("/api/gamification/progress", requireAuth, async (req, res) => {
+  try {
+    const user = await User.findById(req.session.user.id);
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
+    res.json({
+      success: true,
+      level: user.level,
+      experiencePoints: user.experiencePoints,
+      completedTasks: user.completedTasks,
+    });
+  } catch (error) {
+    console.error("[Server] Error fetching gamification progress:", error.message);
+    res.status(500).json({ error: "Internal Server Error" });
+  }
+});
+
+// Complete a learning task
+app.post("/api/gamification/complete-task", requireAuth, async (req, res) => {
+  const { taskId } = req.body;
+
+  if (!taskId) {
+    return res.status(400).json({ error: "Task ID is required" });
+  }
+
+  try {
+    const user = await User.findById(req.session.user.id);
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    const task = LearningTask.getTaskById(taskId);
+    if (!task) {
+      return res.status(404).json({ error: "Task not found" });
+    }
+
+    if (user.completedTasks.includes(taskId)) {
+      return res.status(400).json({ error: "Task already completed" });
+    }
+
+    // Update user's experience and completed tasks
+    user.experiencePoints += task.experienceReward;
+    user.completedTasks.push(taskId);
+
+    // Simple level-up logic (can be made more complex)
+    const experienceToNextLevel = user.level * 100; // Example: 100, 200, 300, etc.
+    if (user.experiencePoints >= experienceToNextLevel) {
+      user.level++;
+      // Reset experience points or carry over remainder
+      user.experiencePoints -= experienceToNextLevel;
+    }
+
+    // In a real database, you'd save the user here
+    // For in-memory, the object reference is updated
+
+    res.json({
+      success: true,
+      message: `Task \"${task.title}\" completed!`, 
+      newLevel: user.level,
+      newExperiencePoints: user.experiencePoints,
+    });
+  } catch (error) {
+    console.error("[Server] Error completing task:", error.message);
     res.status(500).json({ error: "Internal Server Error" });
   }
 });
