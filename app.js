@@ -324,6 +324,65 @@ app.get("/darkweb-monitor", requireAuth, (req, res) => {
   res.render("darkweb_monitor", { user: req.session.user });
 });
 
+app.get("/phone-validator", requireAuth, (req, res) => {
+  res.render("phone_number_validation", { user: req.session.user });
+});
+
+app.post("/api/phone-validation", requireAuth, async (req, res) => {
+  const { phone, country } = req.body;
+
+  if (!phone) {
+    return res.status(400).json({ error: "Phone number is required" });
+  }
+
+  // --- Configuration ---
+  const apiKey = "voFvvRobfAldFJYElcDlUz7NDLiS9s8X"; // Your Provided Key
+  const userPhone = encodeURIComponent(phone);
+
+  // Construct URL (Optional: Add &country=[code] if provided)
+  let apiUrl = `https://www.ipqualityscore.com/api/json/phone/${apiKey}/${userPhone}`;
+  if (country && country !== "US") {
+    apiUrl += `?country=${country}`;
+  }
+
+  console.log(`[Server] Validating Phone: ${phone} (${country || "US"})`);
+
+  const fetchPhoneData = () => {
+    return new Promise((resolve, reject) => {
+      https
+        .get(apiUrl, (apiRes) => {
+          let data = "";
+          apiRes.on("data", (chunk) => (data += chunk));
+          apiRes.on("end", () => {
+            try {
+              resolve(JSON.parse(data));
+            } catch (e) {
+              reject(new Error("Failed to parse API response"));
+            }
+          });
+        })
+        .on("error", (err) => reject(err));
+    });
+  };
+
+  try {
+    const apiData = await fetchPhoneData();
+
+    if (apiData.success === false) {
+      return res.json({
+        success: false,
+        message: apiData.message || "Invalid API Key or Limit Reached",
+      });
+    }
+
+    // Return the raw data to the frontend (EJS handles display logic)
+    res.json(apiData);
+  } catch (error) {
+    console.error("[Server] Phone Validation Error:", error.message);
+    res.status(500).json({ error: "Internal Server Error" });
+  }
+});
+
 app.get("/analytics", requireAuth, (req, res) => {
   res.render("analytics", { user: req.session.user });
 });
