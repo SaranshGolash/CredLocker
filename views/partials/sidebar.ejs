@@ -5,13 +5,11 @@
         >📊 Dashboard</a
       >
     </li>
-    <% if(typeof user !== 'undefined' && user && user.role === 'admin') {%>
     <li>
       <a href="/users" class="<%= page === 'users' ? 'active' : '' %>"
         >👥 Users</a
       >
     </li>
-    <% } %>
     <li>
       <a href="/templates" class="<%= page === 'templates' ? 'active' : '' %>"
         >📧 Templates</a
@@ -56,6 +54,13 @@
         >🕵️‍♂️ Dark Web</a
       >
     </li>
+    <li>
+      <a
+        href="/phone-validator"
+        class="<%= page === 'phone-validator' ? 'active' : '' %>"
+        >📞 Phone Validator</a
+      >
+    </li>
     <li
       style="
         margin-top: 1.5rem;
@@ -70,7 +75,7 @@
       Reports
     </li>
     <li>
-      <a href="/analytics" class="<%= page === 'reports' ? 'active' : '' %>"
+      <a href="/analytics" class="<%= page === 'analytics' ? 'active' : '' %>"
         >📈 Analytics</a
       >
     </li>
