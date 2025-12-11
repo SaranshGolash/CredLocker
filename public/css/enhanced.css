@@ -245,3 +245,84 @@
   font-size: 0.8rem;
   font-weight: 600;
 }
+
+/* Modal Styles for Gamification Tasks */
+.modal {
+  display: none; /* Hidden by default */
+  position: fixed; /* Stay in place */
+  z-index: 10000; /* Sit on top */
+  left: 0;
+  top: 0;
+  width: 100%; /* Full width */
+  height: 100%; /* Full height */
+  overflow: auto; /* Enable scroll if needed */
+  background-color: rgba(0, 0, 0, 0.7); /* Black w/ opacity */
+  backdrop-filter: blur(10px); /* Frosted glass effect */
+  -webkit-backdrop-filter: blur(10px);
+  padding-top: 60px;
+}
+
+.modal-content {
+  background-color: var(--dark-slate); /* Using a darker background for modal content */
+  margin: 5% auto; /* 15% from the top and centered */
+  padding: 2.5rem;
+  border: 1px solid rgba(139, 92, 246, 0.3);
+  border-radius: 16px;
+  width: 90%; /* Could be more responsive */
+  max-width: 800px;
+  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.6);
+  position: relative;
+}
+
+.close-button {
+  color: #aaa;
+  position: absolute;
+  top: 1rem;
+  right: 1.5rem;
+  font-size: 28px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+.close-button:hover,
+.close-button:focus {
+  color: var(--primary-emerald);
+  text-decoration: none;
+}
+
+.modal-section {
+  background-color: rgba(22, 27, 44, 0.6); /* Slightly lighter background for sections */
+  border: 1px solid rgba(139, 92, 246, 0.1);
+  border-radius: 8px;
+  padding: 1.2rem;
+  margin-bottom: 1.5rem;
+}
+
+.modal-section h4 {
+  color: var(--accent-gold);
+  margin-bottom: 0.8rem;
+  font-size: 1.1rem;
+}
+
+.modal-section p {
+  color: #cbd5e1;
+  line-height: 1.6;
+}
+
+.video-container {
+  position: relative;
+  padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
+  height: 0;
+  overflow: hidden;
+  border-radius: 8px;
+  margin-top: 1rem;
+}
+
+.video-container iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}

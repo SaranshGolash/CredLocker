@@ -82,29 +82,47 @@
         text-align: center;
       "
     ></div>
+  </div>
+</div>
 
-    <!-- Task Content Modal -->
-    <div id="taskModal" class="modal">
-      <div class="modal-content glass-card">
-        <span class="close-button" onclick="closeTaskModal()">&times;</span>
-        <h2 id="modalTaskTitle" class="text-gradient-emerald"></h2>
-        <p id="modalTaskDescription" style="color: #94a3b8; margin-bottom: 1.5rem;"></p>
+<!-- Task Detail Modal -->
+<div id="taskDetailModal" class="modal">
+  <div class="modal-content glass-card">
+    <span class="close-button">&times;</span>
+    <h3 id="modalTaskTitle"></h3>
+    <p id="modalTaskDescription" style="color: #94a3b8; margin-bottom: 1rem;"></p>
+    
+    <div class="modal-section">
+      <h4>Documentation</h4>
+      <p id="modalTaskDocumentation"></p>
+    </div>
 
-        <div id="modalTaskContent" class="task-content-area">
-          <!-- Content (docs, video, image, game) will be injected here -->
-        </div>
-
-        <button
-          id="modalCompleteButton"
-          class="btn btn-primary mt-4"
-          style="width: 100%;"
-          disabled
-          onclick="completeTaskFromModal()"
-        >
-          Complete Task
-        </button>
+    <div class="modal-section" id="modalVideoSection" style="display: none;">
+      <h4>Video Explanation</h4>
+      <div class="video-container">
+        <iframe id="modalTaskVideo" frameborder="0" allowfullscreen></iframe>
       </div>
     </div>
+
+    <div class="modal-section" id="modalImageSection" style="display: none;">
+      <h4>Infographic / Image</h4>
+      <img id="modalTaskImage" src="" alt="Task Image" style="max-width: 100%; height: auto; border-radius: 8px; margin-top: 0.5rem;">
+    </div>
+
+    <div class="modal-section" id="modalMiniTaskSection">
+      <h4>Mini-Task</h4>
+      <p id="modalMiniTaskDescription" style="font-style: italic; color: var(--light-gold);"></p>
+      <button id="miniTaskCompleteBtn" class="btn btn-secondary" style="margin-top: 1rem;">Mark as Understood</button>
+    </div>
+
+    <button 
+      id="modalCompleteTaskBtn" 
+      class="btn btn-primary" 
+      style="margin-top: 2rem; width: 100%;"
+      disabled
+    >
+      Complete Task
+    </button>
   </div>
 </div>
 
@@ -116,8 +134,23 @@
   const tasksList = document.getElementById("tasksList");
   const messageBox = document.getElementById("messageBox");
 
+  const taskDetailModal = document.getElementById("taskDetailModal");
+  const closeButton = document.querySelector(".close-button");
+  const modalTaskTitle = document.getElementById("modalTaskTitle");
+  const modalTaskDescription = document.getElementById("modalTaskDescription");
+  const modalTaskDocumentation = document.getElementById("modalTaskDocumentation");
+  const modalVideoSection = document.getElementById("modalVideoSection");
+  const modalTaskVideo = document.getElementById("modalTaskVideo");
+  const modalImageSection = document.getElementById("modalImageSection");
+  const modalTaskImage = document.getElementById("modalTaskImage");
+  const modalMiniTaskSection = document.getElementById("modalMiniTaskSection");
+  const modalMiniTaskDescription = document.getElementById("modalMiniTaskDescription");
+  const miniTaskCompleteBtn = document.getElementById("miniTaskCompleteBtn");
+  const modalCompleteTaskBtn = document.getElementById("modalCompleteTaskBtn");
+
   let userProgress = {};
   let allTasks = [];
+  let currentTask = null; // To keep track of the task being viewed
 
   async function fetchProgress() {
     try {
@@ -155,7 +188,7 @@
 
   function updateProgressUI() {
     const { level, experiencePoints, completedTasks } = userProgress;
-    const experienceToNextLevel = level * 100;
+    const experienceToNextLevel = level * 100; // Example: 100, 200, 300, etc.
 
     userLevelElement.textContent = level;
     userXPElement.textContent = experiencePoints;
@@ -190,13 +223,57 @@
           ${
             isCompleted
               ? '<span class="task-completed-badge">✅ Completed</span>'
-              : `<button class="btn btn-sm btn-primary" onclick="completeTask('${task.id}')">Complete Task</button>`
+              : `<button class="btn btn-sm btn-secondary" onclick="viewTask('${task.id}')">View Learning</button>`
           }
         </div>
       `;
       tasksList.appendChild(taskElement);
     });
   }
+
+  function viewTask(taskId) {
+    currentTask = allTasks.find(task => task.id === taskId);
+    if (!currentTask) return;
+
+    modalTaskTitle.textContent = currentTask.title;
+    modalTaskDescription.textContent = currentTask.description;
+    modalTaskDocumentation.textContent = currentTask.documentation;
+    
+    // Reset video and image sections
+    modalVideoSection.style.display = "none";
+    modalTaskVideo.src = "";
+    modalImageSection.style.display = "none";
+    modalTaskImage.src = "";
+
+    if (currentTask.videoUrl) {
+      modalVideoSection.style.display = "block";
+      modalTaskVideo.src = currentTask.videoUrl;
+    }
+    if (currentTask.imageUrl) {
+      modalImageSection.style.display = "block";
+      modalTaskImage.src = currentTask.imageUrl;
+    }
+
+    modalMiniTaskDescription.textContent = currentTask.miniTaskDescription;
+    miniTaskCompleteBtn.disabled = false; // Enable mini-task button initially
+    modalCompleteTaskBtn.disabled = true; // Disable final complete button initially
+    taskDetailModal.style.display = "block";
+  }
+
+  miniTaskCompleteBtn.addEventListener('click', () => {
+    if (currentTask) {
+      modalCompleteTaskBtn.disabled = false; // Enable the final complete button
+      miniTaskCompleteBtn.disabled = true; // Disable mini-task button after completion
+      showMessage("Mini-task completed! You can now complete the main task.", "success");
+    }
+  });
+
+  modalCompleteTaskBtn.addEventListener('click', async () => {
+    if (currentTask) {
+      await completeTask(currentTask.id);
+      closeModal();
+    }
+  });
 
   async function completeTask(taskId) {
     try {
@@ -236,6 +313,19 @@
     setTimeout(() => {
       messageBox.style.display = "none";
     }, 5000);
+  }
+
+  // Modal close functionality
+  closeButton.addEventListener('click', closeModal);
+  window.addEventListener('click', (event) => {
+    if (event.target === taskDetailModal) {
+      closeModal();
+    }
+  });
+
+  function closeModal() {
+    taskDetailModal.style.display = "none";
+    modalTaskVideo.src = ""; // Stop video when modal closes
   }
 
   // Initial load
