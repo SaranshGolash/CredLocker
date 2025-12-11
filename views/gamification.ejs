@@ -1,0 +1,225 @@
+<%- include('partials/header', { title: 'Gamified Learning - CredLocker' }) %>
+<%- include('partials/sidebar', { page: 'gamification' }) %>
+
+<div class="main-content">
+  <div class="container">
+    <div class="fade-in-left">
+      <h1
+        class="text-gradient-emerald"
+        style="
+          background: var(--gradient-primary);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+        "
+      >
+        🚀 Gamified Cyber Learning
+      </h1>
+      <p style="color: #94a3b8; margin-top: 0.5rem">
+        Enhance your cyber security knowledge, earn XP, and level up!
+      </p>
+    </div>
+
+    <!-- User Progress Section -->
+    <div
+      class="glass-card fade-in-up"
+      style="margin-top: 2rem; border-left: 4px solid var(--accent-purple)"
+    >
+      <h3>Your Progress</h3>
+      <div
+        style="
+          display: flex;
+          align-items: center;
+          gap: 1rem;
+          margin-top: 1rem;
+        "
+      >
+        <span style="font-size: 2.5rem">⭐</span>
+        <div>
+          <p style="font-size: 1.2rem; margin: 0; color: #e2e8f0">
+            Level <span id="userLevel">1</span>
+          </p>
+          <p style="font-size: 0.9rem; margin: 0; color: #94a3b8">
+            <span id="userXP">0</span> / <span id="nextLevelXP">100</span> XP
+          </p>
+        </div>
+      </div>
+      <div
+        style="
+          width: 100%;
+          background-color: #334155;
+          border-radius: 9999px;
+          height: 8px;
+          margin-top: 0.5rem;
+        "
+      >
+        <div
+          id="progressBar"
+          style="
+            background-color: var(--accent-purple);
+            height: 100%;
+            width: 0%;
+            border-radius: 9999px;
+            transition: width 0.5s ease-in-out;
+          "
+        ></div>
+      </div>
+    </div>
+
+    <!-- Learning Tasks Section -->
+    <div class="glass-card fade-in-up" style="margin-top: 2rem">
+      <h3>Available Learning Tasks</h3>
+      <div id="tasksList" style="margin-top: 1rem"></div>
+    </div>
+
+    <!-- Error and Success Messages -->
+    <div
+      id="messageBox"
+      style="
+        display: none;
+        margin-top: 1rem;
+        padding: 1rem;
+        border-radius: 8px;
+        text-align: center;
+      "
+    ></div>
+  </div>
+</div>
+
+<script>
+  const userLevelElement = document.getElementById("userLevel");
+  const userXPElement = document.getElementById("userXP");
+  const nextLevelXPElement = document.getElementById("nextLevelXP");
+  const progressBar = document.getElementById("progressBar");
+  const tasksList = document.getElementById("tasksList");
+  const messageBox = document.getElementById("messageBox");
+
+  let userProgress = {};
+  let allTasks = [];
+
+  async function fetchProgress() {
+    try {
+      const response = await fetch("/api/gamification/progress");
+      const data = await response.json();
+
+      if (data.success) {
+        userProgress = data;
+        updateProgressUI();
+      } else {
+        showMessage(data.error || "Failed to fetch progress", "error");
+      }
+    } catch (error) {
+      console.error("Error fetching progress:", error);
+      showMessage("Error fetching progress.", "error");
+    }
+  }
+
+  async function fetchTasks() {
+    try {
+      const response = await fetch("/api/gamification/tasks");
+      const data = await response.json();
+
+      if (data.success) {
+        allTasks = data.tasks;
+        displayTasks();
+      } else {
+        showMessage(data.error || "Failed to fetch tasks", "error");
+      }
+    } catch (error) {
+      console.error("Error fetching tasks:", error);
+      showMessage("Error fetching tasks.", "error");
+    }
+  }
+
+  function updateProgressUI() {
+    const { level, experiencePoints, completedTasks } = userProgress;
+    const experienceToNextLevel = level * 100;
+
+    userLevelElement.textContent = level;
+    userXPElement.textContent = experiencePoints;
+    nextLevelXPElement.textContent = experienceToNextLevel;
+
+    const progressPercentage = (experiencePoints / experienceToNextLevel) * 100;
+    progressBar.style.width = `${progressPercentage}%`;
+    displayTasks(); // Re-display tasks to update completion status
+  }
+
+  function displayTasks() {
+    tasksList.innerHTML = ""; // Clear previous tasks
+
+    if (allTasks.length === 0) {
+      tasksList.innerHTML = '<p style="color: #94a3b8;">No learning tasks available.</p>';
+      return;
+    }
+
+    allTasks.forEach((task) => {
+      const isCompleted = userProgress.completedTasks.includes(task.id);
+
+      const taskElement = document.createElement("div");
+      taskElement.className = `task-card ${isCompleted ? 'completed' : ''}`;
+      taskElement.innerHTML = `
+        <div class="task-header">
+          <h4>${task.title}</h4>
+          <span class="task-difficulty task-difficulty-${task.difficulty}">${task.difficulty}</span>
+        </div>
+        <p>${task.description}</p>
+        <div class="task-footer">
+          <span class="task-xp">+${task.experienceReward} XP</span>
+          ${
+            isCompleted
+              ? '<span class="task-completed-badge">✅ Completed</span>'
+              : `<button class="btn btn-sm btn-primary" onclick="completeTask('${task.id}')">Complete Task</button>`
+          }
+        </div>
+      `;
+      tasksList.appendChild(taskElement);
+    });
+  }
+
+  async function completeTask(taskId) {
+    try {
+      const response = await fetch("/api/gamification/complete-task", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ taskId }),
+      });
+      const data = await response.json();
+
+      if (data.success) {
+        showMessage(data.message, "success");
+        // Refresh progress and tasks
+        await fetchProgress();
+        await fetchTasks();
+      } else {
+        showMessage(data.error || "Failed to complete task", "error");
+      }
+    } catch (error) {
+      console.error("Error completing task:", error);
+      showMessage("Error completing task.", "error");
+    }
+  }
+
+  function showMessage(message, type) {
+    messageBox.textContent = message;
+    messageBox.style.display = "block";
+    if (type === "success") {
+      messageBox.style.backgroundColor = "rgba(16, 185, 129, 0.2)";
+      messageBox.style.border = "1px solid #10b981";
+      messageBox.style.color = "#a7f3d0";
+    } else if (type === "error") {
+      messageBox.style.backgroundColor = "rgba(239, 68, 68, 0.2)";
+      messageBox.style.border = "1px solid #ef4444";
+      messageBox.style.color = "#fca5a5";
+    }
+    setTimeout(() => {
+      messageBox.style.display = "none";
+    }, 5000);
+  }
+
+  // Initial load
+  document.addEventListener("DOMContentLoaded", () => {
+    fetchProgress();
+    fetchTasks();
+  });
+</script>
+
+<%- include('partials/footer') %>
