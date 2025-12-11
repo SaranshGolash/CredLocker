@@ -383,6 +383,65 @@ app.post("/api/phone-validation", requireAuth, async (req, res) => {
   }
 });
 
+app.get("/request-log", requireAuth, (req, res) => {
+  res.render("request_log", { user: req.session.user });
+});
+
+app.post("/api/request-log", requireAuth, async (req, res) => {
+  const { type, start_date, stop_date } = req.body;
+
+  // Configuration
+  const apiKey = "voFvvRobfAldFJYElcDlUz7NDLiS9s8X"; // Your Key
+  const reqType = type || "proxy"; // Default to IP/Proxy logs
+
+  // Construct URL
+  // Example: https://www.ipqualityscore.com/api/json/requests/KEY/list?type=proxy&start_date=...
+  let apiUrl = `https://www.ipqualityscore.com/api/json/requests/${apiKey}/list?type=${reqType}`;
+
+  if (start_date) apiUrl += `&start_date=${start_date}`;
+  if (stop_date) apiUrl += `&stop_date=${stop_date}`;
+
+  console.log(
+    `[Server] Fetching Request Logs: ${reqType} (${start_date} to ${stop_date})`
+  );
+
+  const fetchLogs = () => {
+    return new Promise((resolve, reject) => {
+      https
+        .get(apiUrl, (apiRes) => {
+          let data = "";
+          apiRes.on("data", (chunk) => (data += chunk));
+          apiRes.on("end", () => {
+            try {
+              resolve(JSON.parse(data));
+            } catch (e) {
+              reject(new Error("Failed to parse API response"));
+            }
+          });
+        })
+        .on("error", (err) => reject(err));
+    });
+  };
+
+  try {
+    const apiData = await fetchLogs();
+
+    if (apiData.success === false) {
+      return res.json({
+        success: false,
+        message: apiData.message || "Invalid API Key or No Data Found",
+      });
+    }
+
+    // IPQS returns data in specific keys based on type (e.g. 'requests' array)
+    // We pass the raw response for the frontend to parse
+    res.json(apiData);
+  } catch (error) {
+    console.error("[Server] Log Fetch Error:", error.message);
+    res.status(500).json({ error: "Internal Server Error" });
+  }
+});
+
 app.get("/analytics", requireAuth, (req, res) => {
   res.render("analytics", { user: req.session.user });
 });
