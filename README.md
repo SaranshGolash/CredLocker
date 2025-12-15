@@ -1,6 +1,6 @@
 # 🛡️ CredLocker - Credential Securing Simulation Tool
 
-A comprehensive credential securing simulation tool built with Node.js, Express, and EJS featuring a stunning purple and black glassmorphism theme.
+A comprehensive AI driven credential securing simulation tool built with Node.js, Express, and EJS featuring a stunning purple and black glassmorphism theme.
 
 ## ✨ Features
 
